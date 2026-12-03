@@ -113,11 +113,16 @@ export class Tab2Page {
         { text: 'Cancelar', role: 'cancel' },
         {
           text: 'Agendar',
-          handler: (data: { fechaISO?: string }) => {
+          handler: async (data: { fechaISO?: string }) => {
             if (!data.fechaISO) return false;
-            this.agendaService.reprogramarDesdeHistorial(item, data.fechaISO);
-            void this.mostrarToast('Actividad reprogramada en Mi Agenda.');
-            return true;
+            try {
+              await this.agendaService.reprogramarDesdeHistorial(item, data.fechaISO);
+              await this.mostrarToast('Actividad reprogramada en Mi Agenda.');
+              return true;
+            } catch {
+              await this.mostrarToast('No se pudo guardar el cambio.');
+              return false;
+            }
           },
         },
       ],
@@ -151,16 +156,21 @@ export class Tab2Page {
         { text: 'Cancelar', role: 'cancel' },
         {
           text: 'Guardar',
-          handler: (data: { titulo?: string; categoria?: string; fechaISO?: string }) => {
+          handler: async (data: { titulo?: string; categoria?: string; fechaISO?: string }) => {
             if (!data.titulo?.trim() || !data.fechaISO) return false;
-            this.agendaService.editarHistorial(
-              item.id,
-              data.titulo,
-              data.categoria?.trim() || item.categoria,
-              data.fechaISO,
-            );
-            void this.mostrarToast('Registro actualizado.');
-            return true;
+            try {
+              await this.agendaService.editarHistorial(
+                item.id,
+                data.titulo,
+                data.categoria?.trim() || item.categoria,
+                data.fechaISO,
+              );
+              await this.mostrarToast('Registro actualizado.');
+              return true;
+            } catch {
+              await this.mostrarToast('No se pudo guardar el cambio.');
+              return false;
+            }
           },
         },
       ],
@@ -177,9 +187,15 @@ export class Tab2Page {
         {
           text: 'Eliminar',
           role: 'destructive',
-          handler: () => {
-            this.agendaService.eliminarHistorial(item.id);
-            void this.mostrarToast('Registro eliminado.');
+          handler: async () => {
+            try {
+              await this.agendaService.eliminarHistorial(item.id);
+              await this.mostrarToast('Registro eliminado.');
+              return true;
+            } catch {
+              await this.mostrarToast('No se pudo guardar el cambio.');
+              return false;
+            }
           },
         },
       ],

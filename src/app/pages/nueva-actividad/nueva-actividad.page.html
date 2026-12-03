@@ -75,7 +75,7 @@
 
     <!-- Botón Guardar -->
     <div class="acciones">
-      <ion-button type="submit" expand="block" class="btn-verde"> Guardar Actividad </ion-button>
+      <ion-button type="submit" [disabled]="guardando" expand="block" class="btn-verde"> Guardar Actividad </ion-button>
       <p class="nota-obligatoria">Los campos con * son obligatorios</p>
     </div>
   </form>

@@ -57,6 +57,10 @@ export class Tab1Page implements AfterViewInit {
     });
   }
 
+  get mensajeSync(): string {
+    return this.agendaService.mensajeSync();
+  }
+
   get actividades(): Actividad[] {
     const todas = this.agendaService.actividades();
     const hoy = new Date();
@@ -124,9 +128,13 @@ export class Tab1Page implements AfterViewInit {
     }, 1000);
   }
 
-  completar(id: number): void {
-    this.agendaService.completarActividad(id);
-    void this.mostrarToast('Actividad completada y movida al Historial.');
+  async completar(id: number): Promise<void> {
+    try {
+      await this.agendaService.completarActividad(id);
+      await this.mostrarToast('Actividad completada y movida al Historial.');
+    } catch {
+      await this.mostrarToast('No se pudo completar la actividad.');
+    }
   }
 
   eliminar(id: number): void {
@@ -270,16 +278,21 @@ export class Tab1Page implements AfterViewInit {
         { text: 'Cancelar', role: 'cancel' },
         {
           text: 'Guardar',
-          handler: (data: { titulo?: string; categoria?: string; fechaISO?: string }) => {
+          handler: async (data: { titulo?: string; categoria?: string; fechaISO?: string }) => {
             if (!data.titulo?.trim() || !data.fechaISO) return false;
-            this.agendaService.editarActividad(
-              actividad.id,
-              data.titulo,
-              data.categoria?.trim() || actividad.categoria,
-              data.fechaISO,
-            );
-            void this.mostrarToast('Actividad actualizada.');
-            return true;
+            try {
+              await this.agendaService.editarActividad(
+                actividad.id,
+                data.titulo,
+                data.categoria?.trim() || actividad.categoria,
+                data.fechaISO,
+              );
+              await this.mostrarToast('Actividad actualizada.');
+              return true;
+            } catch {
+              await this.mostrarToast('No se pudo guardar el cambio.');
+              return false;
+            }
           },
         },
       ],
@@ -296,9 +309,15 @@ export class Tab1Page implements AfterViewInit {
         {
           text: 'Eliminar',
           role: 'destructive',
-          handler: () => {
-            this.agendaService.eliminarActividad(actividad.id);
-            void this.mostrarToast('Actividad eliminada.');
+          handler: async () => {
+            try {
+              await this.agendaService.eliminarActividad(actividad.id);
+              await this.mostrarToast('Actividad eliminada.');
+              return true;
+            } catch {
+              await this.mostrarToast('No se pudo guardar el cambio.');
+              return false;
+            }
           },
         },
       ],

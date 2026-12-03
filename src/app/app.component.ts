@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { Network } from './services/network';
 import {
   IonApp, IonContent, IonHeader, IonIcon, IonItem, IonLabel,
   IonList, IonListHeader, IonMenu, IonMenuToggle, IonRouterOutlet,
@@ -22,6 +23,7 @@ import {
 })
 export class AppComponent {
   private toastCtrl = inject(ToastController);
+  readonly red = inject(Network);
 
   constructor() {
     addIcons({

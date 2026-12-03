@@ -45,6 +45,10 @@
     </ion-segment-button>
   </ion-segment>
 
+  @if (mensajeSync) {
+    <p role="status">{{ mensajeSync }}</p>
+  }
+
   <!-- Lista interactiva con Swipe (Parte B de la guía) -->
   <ion-list>
     @for (act of actividades; track act.id) {
@@ -67,6 +71,11 @@
               <h2>{{ act.titulo }}</h2>
               <p>{{ act.categoria }}</p>
               <small>{{ act.fecha }}</small>
+              @if (act.estadoSync === 'pendiente') {
+                <p>Pendiente de sincronizar</p>
+              } @else if (act.estadoSync === 'sincronizada') {
+                <p>Sincronizada</p>
+              }
               <div>
                 <span class="badge-restante" [class.vencida]="estaVencida(act.fechaISO)">
                   {{ calcularTiempoRestante(act.fechaISO) }}

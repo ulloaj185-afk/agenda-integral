@@ -73,5 +73,24 @@
     </ion-content>
   </ion-menu>
 
-  <ion-router-outlet id="main-content"></ion-router-outlet>
+  <div id="main-content" class="agenda-shell">
+    <div class="agenda-router">
+      <ion-router-outlet></ion-router-outlet>
+    </div>
+    <div class="network-banner" [class.offline]="red.conectado() === false"
+      [class.online]="red.conectado() === true" role="status" aria-live="polite">
+      @if (red.conectado() === true) {
+        En línea
+        @switch (red.tipoConexion()) {
+          @case ('wifi') { · WiFi }
+          @case ('cellular') { · Datos móviles }
+        }
+      } @else if (red.conectado() === false) {
+        <strong>Sin conexión</strong>
+        <span>Estás sin conexión, tus datos se guardarán localmente.</span>
+      } @else {
+        Estado de conexión no disponible
+      }
+    </div>
+  </div>
 </ion-app>

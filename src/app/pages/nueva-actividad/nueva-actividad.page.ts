@@ -23,6 +23,8 @@ import { AgendaService } from '../../services/agenda.service';
   ],
 })
 export class NuevaActividadPage {
+  guardando = false;
+
   actividad = {
     titulo: '',
     categoria: 'Estudios',
@@ -45,14 +47,23 @@ export class NuevaActividadPage {
       return;
     }
 
-    this.agendaService.agregarActividad(
-      this.actividad.titulo,
-      this.actividad.categoria,
-      this.actividad.fechaHora,
-    );
+    if (this.guardando) return;
+    this.guardando = true;
+    try {
+      await this.agendaService.agregarActividad(
+        this.actividad.titulo,
+        this.actividad.categoria,
+        this.actividad.fechaHora,
+      );
+    } catch {
+      await this.mostrarToast('No se pudo guardar la actividad. Inténtalo de nuevo.');
+      return;
+    } finally {
+      this.guardando = false;
+    }
 
     this.actividad.titulo = '';
-    await this.mostrarToast('Actividad guardada en Mi Agenda.');
+    await this.mostrarToast('Actividad guardada en este dispositivo.');
     await this.router.navigate(['/tabs/tab1']);
   }
 
